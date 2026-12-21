@@ -185,6 +185,8 @@ let alertness=0
 let previousEscape=0,repeatEscape=0,blockX=0,blockY=0
 let broken=[-1,-1,-1,-1],lure=0,intent=-1,recap=-1,recapAt=-10
 const total=()=>broken.filter(v=>v>=0).length
+// Google Analytics events; the tag itself loads in index.html.
+const track=(name,params)=>{try{window.gtag?.('event',name,params)}catch{}}
 function closestTrap(){
  let n=-1,dist=.29
  traps.forEach(([,a,b],i)=>{
@@ -207,7 +209,7 @@ function capture(){
  if(lastClip?.id!==recap)clips.push({id:recap,hit:clockTime,frames:tape.filter(f=>f[13]>=clockTime-1.2)})
  else if(clockTime-lastClip.hit<2.15||t-lastCrash<1.22||flying())lastClip.frames.push(tape.at(-1))
 }
-$('review').onclick=()=>play(-1)
+$('review').onclick=()=>{track('replay_watch');play(-1)}
 $('highlights').onclick=()=>play(0)
 $('leave').onclick=finishReplay
 function play(index){
@@ -598,6 +600,7 @@ function react(i){
 $('sound').addEventListener('click',hush)
 function begin(){
  leaveFeast()
+ track('game_start',{mode:dash?'wreck_room':'night'})
  shots=[];lastCrash=bonk=-10
  curtain=null
  aim=null;dragId=null;waiting=dash
@@ -635,6 +638,7 @@ function join(){
  }catch{}
  }
  $('highlights').hidden=true;hush();sound();mode='call';callPaused=false
+ track('interview_start',{minutes_stolen:Math.floor(score)})
  $('menu').hidden=$('credits').hidden=true;hud.hidden=$('pause').hidden=false
  hud.classList.add('calling');tint(broken[3]>=0?.75:0);morning.start(broken)
 }
@@ -642,6 +646,7 @@ $('join').onclick=join
 $('join').hidden=!unlocked||!!rival
 function end(won){
  hush();capture();$('highlights').hidden=!clips.length;mode='end';keys.clear()
+ track('game_end',{mode:feast?'last_bite':dash?'wreck_room':'night',result:feast?(secured?'fed':'failed'):dash?(total()===4?'won':t>=30?'time_up':'swatted'):won?'won':t>=duration?'slept':raid?'zapped':'swatted',seconds:Math.round(t),minutes_stolen:Math.floor(score),interruptions:hits,close_calls:nearMiss,pranks:total()})
  if(feast){
   $('review').hidden=false
   $('share').hidden=!secured
@@ -692,6 +697,7 @@ $('closeCard').onclick=$('backCard').onclick=()=>$('card').close()
 $('card').onclick=e=>{const card=$('card'),r=card.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)card.close()}
 $('share').onclick=()=>{
+ track('share',{mode:outcome?'interview':feast?'last_bite':dash?'wreck_room':'night'})
  const c=document.createElement('canvas');c.width=1200;c.height=630
  const g=c.getContext('2d')
  const previousAspect=camera.aspect,previousWidth=innerWidth,previousHeight=innerHeight
@@ -1052,6 +1058,7 @@ function tint(amount){
 }
 const morning=makeCall({T,cloth,look,face,bug,keys,mat,mesh,box,ball,group,fx,touch,perform,jaw,finish(result){
  outcome=result;mode='end';keys.clear();$('room').hidden=true;hud.classList.remove('calling')
+ track('interview_end',{ending:result})
  const endings={
  wake:['You’re<span>hired.</span>','He got the job. You’re his new alarm clock.'],
  mute:['On<span>mute.</span>','He gave the best answer of his life. Nobody heard it.'],
