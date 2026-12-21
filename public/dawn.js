@@ -304,6 +304,7 @@ $('copyRace').onclick=async()=>{
  try{
   if(navigator.clipboard)await navigator.clipboard.writeText(field.value)
   else if(!document.execCommand('copy'))throw Error()
+  track('share',{method:'copy',mode:feast?'last_bite':'wreck_room'})
   $('copyStatus').textContent='Link copied'
  }catch{$('copyStatus').textContent='Select and copy the link above'}
 }
@@ -379,6 +380,7 @@ const pointer=document.createElement('i')
 $('route').append(pointer)
 
 $('bite').onclick=()=>{
+ track('game_start',{mode:'last_bite'})
  curtain=null;feast=true;meal=0;secured=false;deadline=t+16
  aim=null;keys.clear();dragId=null;mode='play';tape.length=0
  x=-.08;y=1.51;vx=vy=0;awake=18;flinch=0;next=t+2.05;volley=0;repeatEscape=0
@@ -396,6 +398,7 @@ $('dash').onclick=()=>{
   volley=0;raid=0;previousEscape=repeatEscape=blockX=blockY=0;wasBiting=false
   leaveFeast()
   // The short run is also a playable opening to the full night.
+  track('game_start',{mode:'night'})
   dash=false;curtain=null;runToken='';aim=null;dragId=null;pace=null
   mode='play';keys.clear();job=0;seq=1;next=t+7;ready=0
   $('metric').textContent='Sleep stolen';$('count').style.color=''
@@ -697,7 +700,6 @@ $('closeCard').onclick=$('backCard').onclick=()=>$('card').close()
 $('card').onclick=e=>{const card=$('card'),r=card.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)card.close()}
 $('share').onclick=()=>{
- track('share',{mode:outcome?'interview':feast?'last_bite':dash?'wreck_room':'night'})
  const c=document.createElement('canvas');c.width=1200;c.height=630
  const g=c.getContext('2d')
  const previousAspect=camera.aspect,previousWidth=innerWidth,previousHeight=innerHeight
@@ -727,6 +729,7 @@ $('share').onclick=()=>{
  $('raceUrl').value=runToken?location.origin+location.pathname+'#race='+runToken:''
  $('copyStatus').textContent='Anyone with access to this game can race your run.'
  $('card').showModal()
+ track('scorecard_open',{mode:outcome?'interview':feast?'last_bite':dash?'wreck_room':'night'})
 }
 const phone=group();phone.position.set(-.79,1.21,.182);phone.rotation.x=-.54
 box(phone,dark,0,0,0,.226,.39,.032)
